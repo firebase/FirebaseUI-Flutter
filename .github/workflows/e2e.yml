@@ -176,7 +176,7 @@ jobs:
           npm i
           npm run build
           ../scripts/start-firebase-emulator.sh
-      - uses: futureware-tech/simulator-action@82fbf87feb764ca7f516260ebfb464b83638a068
+      - uses: futureware-tech/simulator-action@6df1345b197db7e71e7684c35c6f235d98524cd2
         id: simulator
         with:
           # List of available simulators: https://github.com/actions/runner-images/blob/main/images/macos/xcode-27-arm64-Readme.md#installed-simulators
