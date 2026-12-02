@@ -5,6 +5,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7
     ignore:
       # flutter_web_auth_2 6 needs Dart 3.13 / Flutter 3.47, drops AGP 8, and
       # makes `useWebview: true` (used by firebase_ui_oauth on Linux/Windows)
@@ -16,6 +18,8 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     groups:
       github-actions:
         patterns:
