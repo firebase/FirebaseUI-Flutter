@@ -14,7 +14,7 @@ dependencies:
   firebase_ui_auth: ^4.0.0
   firebase_ui_shared: ^1.5.0
   flutter_svg: ^2.0.9
-  flutter_web_auth_2: ^5.1.0
+  flutter_web_auth_2: ">=5.1.0 <7.0.0"
   http: ^1.6.0
   flutter:
     sdk: flutter
