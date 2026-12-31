@@ -246,5 +246,86 @@ void main() {
         findsOneWidget,
       );
     });
+
+    testWidgets('sets sign-in autofill hints and keyed AutofillGroup', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        TestMaterialApp(
+          child: EmailForm(auth: MockAuth(), action: AuthAction.signIn),
+        ),
+      );
+
+      final emailInput = tester.widget<EmailInput>(find.byType(EmailInput));
+      expect(emailInput.autofillHints, [
+        AutofillHints.username,
+        AutofillHints.email,
+      ]);
+
+      final passwordInput = tester.widget<PasswordInput>(
+        find.byType(PasswordInput),
+      );
+      expect(passwordInput.autofillHints, [AutofillHints.password]);
+
+      final autofillGroup = tester.widget<AutofillGroup>(
+        find.byType(AutofillGroup),
+      );
+      expect(autofillGroup.key, const ValueKey(AuthAction.signIn));
+      expect(autofillGroup.onDisposeAction, AutofillContextAction.cancel);
+    });
+
+    testWidgets(
+      'sets newPassword autofill hint on both password fields in sign-up mode',
+      (tester) async {
+        await tester.pumpWidget(
+          TestMaterialApp(
+            child: EmailForm(auth: MockAuth(), action: AuthAction.signUp),
+          ),
+        );
+
+        final emailInput = tester.widget<EmailInput>(find.byType(EmailInput));
+        expect(emailInput.autofillHints, [
+          AutofillHints.username,
+          AutofillHints.email,
+        ]);
+
+        final passwordInputs = tester
+            .widgetList<PasswordInput>(find.byType(PasswordInput))
+            .toList();
+        expect(passwordInputs, hasLength(2));
+        expect(passwordInputs[0].autofillHints, [AutofillHints.newPassword]);
+        expect(passwordInputs[1].autofillHints, [AutofillHints.newPassword]);
+
+        final autofillGroup = tester.widget<AutofillGroup>(
+          find.byType(AutofillGroup),
+        );
+        expect(autofillGroup.key, const ValueKey(AuthAction.signUp));
+        expect(autofillGroup.onDisposeAction, AutofillContextAction.cancel);
+      },
+    );
+
+    testWidgets(
+      'sets newPassword autofill hint on both password fields in link mode',
+      (tester) async {
+        await tester.pumpWidget(
+          TestMaterialApp(
+            child: EmailForm(auth: MockAuth(), action: AuthAction.link),
+          ),
+        );
+
+        final passwordInputs = tester
+            .widgetList<PasswordInput>(find.byType(PasswordInput))
+            .toList();
+        expect(passwordInputs, hasLength(2));
+        expect(passwordInputs[0].autofillHints, [AutofillHints.newPassword]);
+        expect(passwordInputs[1].autofillHints, [AutofillHints.newPassword]);
+
+        final autofillGroup = tester.widget<AutofillGroup>(
+          find.byType(AutofillGroup),
+        );
+        expect(autofillGroup.key, const ValueKey(AuthAction.link));
+        expect(autofillGroup.onDisposeAction, AutofillContextAction.cancel);
+      },
+    );
   });
 }

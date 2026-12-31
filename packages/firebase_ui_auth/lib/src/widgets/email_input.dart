@@ -35,6 +35,10 @@ class EmailInput extends StatelessWidget {
   /// A callback that is being called when the input is submitted.
   final void Function(String value) onSubmitted;
 
+  /// {@macro flutter.widgets.editableText.autofillHints}
+  /// {@macro flutter.services.AutofillConfiguration.autofillHints}
+  final Iterable<String>? autofillHints;
+
   /// {@macro ui.auth.widget.email_input}
   const EmailInput({
     super.key,
@@ -43,6 +47,7 @@ class EmailInput extends StatelessWidget {
     this.focusNode,
     this.autofocus,
     this.initialValue,
+    this.autofillHints = const [AutofillHints.email],
   });
 
   @override
@@ -50,7 +55,7 @@ class EmailInput extends StatelessWidget {
     final l = FirebaseUILocalizations.labelsOf(context);
 
     return UniversalTextFormField(
-      autofillHints: const [AutofillHints.email],
+      autofillHints: autofillHints,
       autofocus: autofocus ?? false,
       focusNode: focusNode,
       controller: controller,

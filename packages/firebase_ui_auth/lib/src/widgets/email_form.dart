@@ -7,6 +7,7 @@ import 'package:firebase_ui_auth/firebase_ui_auth.dart';
 import 'package:firebase_ui_localizations/firebase_ui_localizations.dart';
 import 'package:firebase_ui_shared/firebase_ui_shared.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../validators.dart';
 
@@ -166,6 +167,11 @@ class EmailForm extends StatelessWidget {
       auth: auth,
       action: action,
       provider: provider,
+      listener: (oldState, newState, ctrl) {
+        if (newState is SignedIn || newState is UserCreated) {
+          TextInput.finishAutofillContext();
+        }
+      },
       child: child,
     );
   }
@@ -235,6 +241,7 @@ class _SignInFormContentState extends State<_SignInFormContent> {
 
     if (formKey.currentState!.validate()) {
       if (widget.onSubmit != null) {
+        TextInput.finishAutofillContext();
         widget.onSubmit!(email, passwordCtrl.text);
       } else {
         ctrl.setEmailAndPassword(email, password ?? passwordCtrl.text);
@@ -247,9 +254,13 @@ class _SignInFormContentState extends State<_SignInFormContent> {
     final l = FirebaseUILocalizations.labelsOf(context);
     const spacer = SizedBox(height: 16);
 
+    final isSignUpOrLink =
+        widget.action == AuthAction.signUp || widget.action == AuthAction.link;
+
     final children = [
       if (widget.email == null) ...[
         EmailInput(
+          autofillHints: const [AutofillHints.username, AutofillHints.email],
           focusNode: emailFocusNode,
           controller: emailCtrl,
           onSubmitted: (v) {
@@ -260,6 +271,9 @@ class _SignInFormContentState extends State<_SignInFormContent> {
         spacer,
       ],
       PasswordInput(
+        autofillHints: isSignUpOrLink
+            ? const [AutofillHints.newPassword]
+            : const [AutofillHints.password],
         focusNode: passwordFocusNode,
         controller: passwordCtrl,
         onSubmit: _submit,
@@ -290,8 +304,7 @@ class _SignInFormContentState extends State<_SignInFormContent> {
           ),
         ),
       ],
-      if (widget.action == AuthAction.signUp ||
-          widget.action == AuthAction.link) ...[
+      if (isSignUpOrLink) ...[
         const SizedBox(height: 8),
         PasswordInput(
           autofillHints: const [AutofillHints.newPassword],
@@ -348,6 +361,8 @@ class _SignInFormContentState extends State<_SignInFormContent> {
     ];
 
     return AutofillGroup(
+      key: ValueKey<AuthAction>(widget.action ?? AuthAction.signIn),
+      onDisposeAction: AutofillContextAction.cancel,
       child: Form(
         key: formKey,
         child: Column(
